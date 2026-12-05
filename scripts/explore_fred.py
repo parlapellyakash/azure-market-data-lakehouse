@@ -12,7 +12,16 @@ load_dotenv()  # reads the .env file into environment variables
 API_KEY = os.getenv("FRED_API_KEY")
 BASE_URL = "https://api.stlouisfed.org/fred"
 
-SERIES = ["DGS10", "DGS2", "FEDFUNDS", "CPIAUCSL", "UNRATE", "DEXINUS"]
+SERIES = [
+    "DEXINUS",          # target: INR per USD
+    "DGS10", "DGS2", "FEDFUNDS",   # US interest rates
+    "CPIAUCSL",         # US inflation
+    "DCOILBRENTEU",     # Brent crude oil
+    "DTWEXBGS",         # broad US dollar index
+    "VIXCLS",           # global risk sentiment
+    "INDCPIALLMINMEI",  # India CPI (candidate - verifying)
+    "IRSTCI01INM156N",  # India interest rate (candidate - verifying)
+]
 
 if not API_KEY:
     raise SystemExit("FRED_API_KEY not found. Check your .env file.")
@@ -55,5 +64,8 @@ def test_incremental(series_id, start_date):
 
 if __name__ == "__main__":
     for s in SERIES:
-        explore_series(s)
+        try:
+            explore_series(s)
+        except requests.HTTPError as e:
+            print(f"\n=== {s}: NOT AVAILABLE (HTTP {e.response.status_code}) ===")
     test_incremental("DGS10", "2026-11-01")
